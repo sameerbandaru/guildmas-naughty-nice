@@ -1,28 +1,28 @@
 {
-  "generated_utc": "2026-12-09 15:29 UTC",
+  "generated_utc": "2026-12-09 15:30 UTC",
   "markers": [
     {
       "marker": "TODO",
-      "file": "src\\greeter.py",
+      "file": "src/greeter.py",
       "line": 11,
       "text": "return a festive default greeting instead of raising"
     },
     {
       "marker": "FIXME",
-      "file": "src\\wishlist.py",
+      "file": "src/wishlist.py",
       "line": 4,
       "text": "wishes are not de-duplicated before they are wrapped"
     },
     {
       "marker": "HACK",
-      "file": "src\\wishlist.py",
+      "file": "src/wishlist.py",
       "line": 10,
       "text": "sort is case-sensitive, so \"apple\" lands after \"Zebra\""
     }
   ],
   "possible_secrets": [],
   "stale_branches": [],
-  "branch_note": "not a git checkout (or no branches yet)",
+  "branch_note": "0 branch(es) active in the last 30 days",
   "nice": [
     "1 test file(s) present (test_greeter.py)",
     "README.md is present and substantive",
