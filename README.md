@@ -47,8 +47,18 @@ as artifacts.
 
 Follow [`AUTOMATION.md`](AUTOMATION.md): create the scheduled automation from the
 prompt there, click **Run now** once, and screenshot the run for your submission.
-Optionally add a `FACTORY_API_KEY` secret (from app.factory.ai/settings/api-keys) so
-CI uses `droid exec`, and a `SLACK_WEBHOOK_URL` secret so the digest posts to Slack.
+Automations created in the Factory App run under your logged-in account, so **no API
+key is needed** for this path.
+
+A `FACTORY_API_KEY` is only needed to run `droid exec` from CI. Factory issues those
+under **Settings → Agent Profiles → API Keys**, and creating one requires a paid
+plan (the **Create Key** button is disabled on free accounts) — do not upgrade just
+for this. Without one, the CI `droid-review` job runs in deterministic fallback mode
+and still succeeds. If you already have a paid Factory key, add it as a GitHub
+Actions secret named `FACTORY_API_KEY`; optionally add `SLACK_WEBHOOK_URL` the same
+way so the digest posts to Slack. (The **Settings → Secrets** page is a different
+thing: a runtime vault for other tokens inside Factory sessions, not where Factory
+issues API keys.)
 
 ## Tests
 

@@ -40,6 +40,16 @@ already chains `sweep → droid-review → digest` on every push, PR, schedule, 
 run (see README). Use whichever path your account allows; both run the same prompts
 in `prompts/`.
 
+## No API key needed for the Factory App path
+
+Automations created above run under your logged-in Factory account — there is no
+`FACTORY_API_KEY` to create or paste. (Factory API keys live under **Settings →
+Agent Profiles → API Keys**, but creating one requires a paid plan; the button is
+disabled on free accounts. **Settings → Secrets** is a separate runtime vault for
+other tokens, not where Factory issues keys.) Only add a GitHub Actions secret
+named `FACTORY_API_KEY` if you already have a paid Factory key and want the CI
+`droid-review` job to call `droid exec` instead of using its deterministic fallback.
+
 ## Optional — Slack showcase
 
 Set a Slack incoming-webhook URL as `SLACK_WEBHOOK_URL` (Factory automation env, or a
