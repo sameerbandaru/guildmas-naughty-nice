@@ -1,0 +1,108 @@
+name: Guildmas Naughty-or-Nice Sweep
+
+# Chain:  sweep (scheduled / push / PR / manual)
+#         -> droid-review (droid exec when FACTORY_API_KEY secret is set)
+#         -> digest (step summary + artifact, Slack webhook and PR comment when configured)
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # nightly 18:00 UTC
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Optional note to include in the run"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: guildmas-sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # so stale-branch ages are real
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the Naughty-or-Nice sweep
+        run: |
+          python scripts/scan.py
+          cat reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${{ inputs.note }}" ]; then echo "" >> "$GITHUB_STEP_SUMMARY"; echo "Run note: ${{ inputs.note }}" >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guildmas-sweep
+          path: reports/
+          if-no-files-found: error
+
+  droid-review:
+    needs: sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: guildmas-sweep
+          path: reports/
+      - name: Droid review (skips cleanly without a Factory key)
+        env:
+          FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
+        run: |
+          if [ -z "$FACTORY_API_KEY" ]; then
+            printf '%s\n' "No FACTORY_API_KEY secret set — deterministic sweep only. Add the secret (app.factory.ai/settings/api-keys) to enable the Droid review step." > reports/droid-review.md
+            echo "FACTORY_API_KEY not set; wrote a fallback note instead of failing."
+            exit 0
+          fi
+          curl -fsSL https://app.factory.ai/cli | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          droid exec -f prompts/droid-review.md > reports/droid-review.md
+          cat reports/droid-review.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guildmas-droid-review
+          path: reports/droid-review.md
+          if-no-files-found: warn
+
+  digest:
+    needs: [sweep, droid-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: guildmas-sweep
+          path: reports/
+      - uses: actions/download-artifact@v4
+        with:
+          name: guildmas-droid-review
+          path: reports/
+      - name: Build and (optionally) post the digest
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          python3 scripts/make_digest.py
+          cat reports/digest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment the digest on the PR (PR events only)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file reports/digest.md || echo "PR comment skipped (no permission on this event)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guildmas-digest
+          path: reports/digest.md
+          if-no-files-found: warn
