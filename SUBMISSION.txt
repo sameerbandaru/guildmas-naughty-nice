@@ -1,7 +1,8 @@
-SUBMIT (link field): <paste the GitHub repo URL here, or the Actions run URL / Factory run screenshot link>
+SUBMIT (link field): https://github.com/sameerbandaru/guildmas-naughty-nice/actions/runs/48337439618
+Repo: https://github.com/sameerbandaru/guildmas-naughty-nice
 
 SUBMIT (note field, 1 sentence):
 A nightly scheduled Factory Automation chains a repo sweep (TODOs, secrets, stale branches) into a read-only Droid review and a festive Naughty-or-Nice digest posted to Slack/PRs.
 
 SHARE POST (copy, then add your run link):
-Built a Guildmas chain with @FactoryDevs Droid: a nightly schedule sweeps my repo for forgotten TODOs, stale branches and secret smells, Droid reviews the findings read-only, and the digest lands as a Naughty-or-Nice list. Run it here: <link> #Guildmas @factory
+Built a Guildmas chain with @FactoryDevs Droid: a nightly schedule sweeps my repo for forgotten TODOs, stale branches and secret smells, Droid reviews the findings read-only, and the digest lands as a Naughty-or-Nice list. Proof run: https://github.com/sameerbandaru/guildmas-naughty-nice/actions/runs/48337439618 #Guildmas @factory
